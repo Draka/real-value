@@ -21,7 +21,9 @@ export const KNOWN_SYMBOLS = /** @type {Record<string, string>} */ ({
 	RAY: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R'
 });
 
-/** Rent-exempt deposit of a standard SPL token account (165 bytes), returned when the account is closed */
+export const LAMPORTS_PER_SOL = 1_000_000_000;
+/** Rent-exempt deposit of a standard SPL token account (165 bytes), returned when the account is closed.
+ * An estimate until the wallet's accounts are read on-chain: newer and Token-2022 accounts hold other amounts */
 export const TOKEN_ACCOUNT_RENT_SOL = 0.00203928;
 
 /** Solana addresses are 32–44 base58 characters */

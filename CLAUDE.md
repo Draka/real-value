@@ -12,7 +12,11 @@ deadline 2026-12-15). The plan and the rules are in `../` (ask the user) and in 
   `.env.example` lists the names only.
 - CoinGecko data must drive the product and be credited wherever it is shown (`Attribution.svelte`).
 - Dev server: `npm run dev` on port 5620. Checks: `npm run check` (0 errors, 0 warnings), `npm test`,
-  `npm run build`. Look at it: `node tests/look.mjs /wallet/<address> <name>` → `tests/screenshots/`.
+  `npm run build`. Look at it: `node tests/look.mjs /wallet/<address> <name>` → `tests/screenshots/`. The owner's
+  cleanup: `node tests/owner.mjs [address]` (pretend wallet with no keys; nothing can move).
+- Cleanup safety, keep it: only `cant_sell`/`dust` rows can be burned, nothing is picked for burning by default,
+  the server re-quotes before burning and keeps anything worth more than its deposit, burning needs "I understand",
+  the server never signs and refuses unsigned transactions.
 - Wallets to look at it with (public addresses, found through CoinGecko trade data):
   - `BfczkVWVkfw4LA7PAbgP2a8orTPovW5RGezUF4s5FXm` — **test wallet**: ~60 junk tokens, big gap, tokens with no
     market, offensive names (must stay hidden: `OPEN=1 CHECK='nigg|dick|fap|shit' node tests/look.mjs /wallet/…`).

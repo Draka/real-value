@@ -59,3 +59,32 @@ test('an address is found in a bare paste or an explorer link', () => {
 	assert.equal(findAddress(`https://solscan.io/account/${a}?cluster=mainnet`), a);
 	assert.equal(findAddress('hello world'), null);
 });
+
+import { actionFor, buildRows, totals } from '../src/lib/wallet/rows.js';
+
+/** @param {Partial<import('../src/lib/types.js').MintAccounts>} [over] */
+const accounts = (over) => ({ amountRaw: '1', lamports: 1_500_000, count: 1, blocked: null, ...over });
+/** @param {Record<string, import('../src/lib/types.js').MintAccounts>} mints @returns {import('../src/lib/types.js').OwnerAccounts} */
+const chain = (mints) => ({ solLamports: 1e9, mints, empty: { count: 2, lamports: 4_000_000 } });
+
+test('only dead tokens with a closable account can be burned; cash is never sold', () => {
+	const [dust, sellable, cash, frozen] = buildRows(
+		[holding({ mint: 'd', plan: 'dust', listUsd: 0.01 }), holding({ mint: 's' }), holding({ mint: 'c', plan: 'cash' }), holding({ mint: 'f', plan: 'dust', listUsd: 0.01 })],
+		{ s: quote(10) },
+		RENT
+	);
+	const c = chain({ d: accounts(), f: accounts({ blocked: 'frozen' }) });
+	assert.deepEqual(actionFor(dust, c), { action: 'close', why: null });
+	assert.deepEqual(actionFor(dust, null), { action: null, why: 'loading' });
+	assert.deepEqual(actionFor(frozen, c), { action: null, why: 'frozen' });
+	assert.deepEqual(actionFor(sellable, c), { action: 'sell', why: null });
+	assert.deepEqual(actionFor(cash, c), { action: null, why: 'cash' });
+});
+test('deposits come from the chain once read, blocked accounts give nothing, empty accounts count', () => {
+	const rows = buildRows([holding({ mint: 'd', plan: 'dust', listUsd: 0.01 }), holding({ mint: 'f', plan: 'dust', listUsd: 0.01 })], {}, RENT);
+	const t = totals(rows, 100, chain({ d: accounts(), f: accounts({ blocked: 'close_authority' }) }));
+	assert.equal(t.closeable, 1);
+	assert.equal(t.closeSol, 0.0015);
+	assert.equal(t.emptyCount, 2);
+	assert.equal(t.reclaimSol, 0.0055);
+});

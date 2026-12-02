@@ -18,8 +18,10 @@ Tokens CoinGecko hasn't listed and that have no real market show their address i
 (those names are often offensive or imitate real tokens); the name is one click away. A token that uses a famous
 symbol (USDT, JUP…) with the wrong mint is flagged as an imitation.
 
-> Status: work in progress for the CoinGecko × Solana "Long Tail" hackathon. Wallet cleanup (signed swaps and
-> closing dead token accounts) is next.
+Connect your own wallet and you can clean it up from the same page: sell what sells for USDC, burn and close
+dead token accounts, and close the empty ones, every step confirmed by you and signed in your wallet.
+
+> Status: work in progress for the CoinGecko × Solana "Long Tail" hackathon.
 
 ## How the CoinGecko API is used
 
@@ -40,9 +42,18 @@ biggest holdings quoted. Each row explains its result with CoinGecko's pool liqu
 
 - Reads any Solana wallet's onchain token holdings.
 - Gets a live exit quote for each holding from Jupiter, Solana's swap aggregator (whole balance → USDC).
-- Values the rent-exempt SOL locked in every token account (0.00203928 SOL each) that closing dead accounts gives back.
-- Connects Phantom, Solflare, Backpack or any Wallet Standard wallet to open your own wallet's report.
-- Coming next: sell with a signed Jupiter swap, burn and close dead token accounts.
+- Reads the wallet's token accounts over RPC (`getTokenAccountsByOwner`, both token programs) for the real rent
+  deposit in each one, the empty accounts nobody remembers, and the ones that can't be closed (frozen, or a close
+  authority kept by the token's creator).
+- Connects Phantom, Solflare, Backpack or any Wallet Standard wallet.
+- **Sell:** Jupiter Swap API v2 (`/order` with the wallet as taker → the wallet signs every swap in one prompt →
+  `/execute` lands them). A token whose guaranteed minimum has fallen more than 10 % below the price shown is left
+  out instead of sold.
+- **Burn and close:** the server builds versioned transactions with `@solana/kit` (`Burn` + `CloseAccount`, Token and
+  Token-2022, up to 12 accounts each, with a small priority fee); the wallet signs them in one prompt; the server
+  sends them and the page follows them until confirmed, with a Solscan link for each. Right before burning, every
+  token is quoted again and any that still sells for more than its deposit is kept. Burning asks for an explicit
+  "I understand". The server never holds a key and refuses to send a transaction the wallet didn't sign.
 
 ## Run it locally
 
@@ -51,13 +62,14 @@ Requires Node 22+ and a CoinGecko API key on the **Analyst plan or higher** (the
 ```sh
 git clone <this repo> && cd real-value
 npm install
-cp .env.example .env   # then set COINGECKO_API_KEY
+cp .env.example .env   # then set COINGECKO_API_KEY (SOLANA_RPC_URL is optional, a free Helius key is faster)
 npm run dev            # http://localhost:5620
 ```
 
 Open `http://localhost:5620/wallet/<any Solana address>`, or use "Try a demo wallet" on the home page.
 
-Checks: `npm run check`, `npm test`, `npm run build`.
+Checks: `npm run check`, `npm test`, `npm run build`. `node tests/owner.mjs` walks through the cleanup with a
+pretend wallet that holds no keys (Solana and Jupiter refuse its unsigned transactions, so nothing can move).
 
 ## Screenshots
 

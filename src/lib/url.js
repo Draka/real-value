@@ -1,4 +1,5 @@
-// The URL says where we are: the route is the wallet, the `modal` parameter the open modal (address, connect).
+// The URL says where we are: the route is the wallet, the `modal` parameter the open modal (address, connect,
+// sell, close).
 // Every UI change that should survive a reload is a link built with these helpers.
 
 /** @typedef {{ readonly href: string }} WithHref page.url (read-only in Kit 3) or a URL */
@@ -14,7 +15,7 @@ export function withParams(url, changes) {
 	return u.pathname + u.search;
 }
 
-/** @param {WithHref} url @param {'address' | 'connect'} name */
+/** @param {WithHref} url @param {'address' | 'connect' | 'sell' | 'close'} name */
 export const openModal = (url, name) => withParams(url, { modal: name });
 
 /** @param {WithHref} url */
@@ -25,6 +26,9 @@ export const walletPath = (address) => `/wallet/${address}`;
 
 /** @param {string} address */
 export const solscanUrl = (address) => `https://solscan.io/account/${address}`;
+
+/** @param {string} signature */
+export const txUrl = (signature) => `https://solscan.io/tx/${signature}`;
 
 /** Where to learn more about a token: its CoinGecko page if listed, else its GeckoTerminal page
  * @param {{ mint: string, coinId: string | null }} token */

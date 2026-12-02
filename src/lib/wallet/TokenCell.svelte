@@ -2,8 +2,9 @@
 	import { Snowflake, TriangleExclamationPoint } from '@lucide/svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { share, usdCompact } from '#lib/format.js';
-	import { isOffensive, shortAddress } from '#lib/tokens.js';
+	import { shortAddress } from '#lib/tokens.js';
 	import { tokenUrl } from '#lib/url.js';
+	import { isTrusted } from './rows.js';
 
 	// Who the token is and why it sells the way it does. A name is the creator's own choice: it is shown for tokens
 	// CoinGecko lists and for tokens with a real market, unless it is offensive. Otherwise the row shows the token's
@@ -12,7 +13,7 @@
 	let { row } = $props();
 	const h = $derived(row.holding);
 	const listed = $derived(h.coinId !== null);
-	const trusted = $derived((listed || row.category === 'sellable' || row.category === 'loss') && !isOffensive(`${h.symbol} ${h.name}`));
+	const trusted = $derived(isTrusted(row));
 	let reveal = $state(false);
 	const named = $derived(trusted || reveal);
 	const impact = $derived(row.quote?.priceImpact ?? null);

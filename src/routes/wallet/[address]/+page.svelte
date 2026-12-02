@@ -30,7 +30,7 @@
 				<a href={openModal(page.url, 'address')} class="rounded-lg bg-accent px-4 py-2 font-semibold text-on-accent">{m.wallet_other()}</a>
 			</Empty>
 		{:else}
-			{#key data.wallet}<WalletReport {report} />{/key}
+			{#key data.wallet}<WalletReport wallet={data.wallet} {report} />{/key}
 		{/if}
 	{/await}
 </div>

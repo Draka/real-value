@@ -12,5 +12,9 @@ export const variables = defineEnvVars({
 	JUPITER_API_KEY: {
 		description: 'Optional Jupiter API key (https://developers.jup.ag/portal), sent as x-api-key',
 		schema: (v) => v || undefined
+	},
+	SOLANA_RPC_URL: {
+		description: 'Solana mainnet RPC (e.g. https://mainnet.helius-rpc.com/?api-key=…). The public one works for development',
+		schema: (v) => v || 'https://api.mainnet-beta.solana.com'
 	}
 });
