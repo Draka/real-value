@@ -1,0 +1,13 @@
+node_modules/
+.svelte-kit/
+.vercel/
+build/
+src/lib/paraglide/
+.env
+.env.*
+!.env.example
+.DS_Store
+tests/screenshots/
+tests/.chrome-profile/
+project.inlang/cache/
+.impeccable/

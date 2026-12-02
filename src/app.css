@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/geist-mono';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colors are named for what they do, not how they look: components use bg-surface, text-muted…
+   and dark mode only changes these values (no `dark:` scattered through the code).
+   good = money you can sell for · reclaim = SOL back from closing accounts · bad = scams only */
+@theme {
+	--font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+	--color-background: #f5f5f2;
+	--color-surface: #ffffff;
+	--color-sunken: #ecece8;
+	--color-border: #e0e0da;
+	--color-text: #1d1d1b;
+	--color-muted: #5f5f58;
+	--color-accent: #0b6e53;
+	--color-on-accent: #ffffff;
+	--color-good: #0b6e53;
+	--color-reclaim: #2f5bc4;
+	--color-warn: #94470a;
+	--color-bad: #b02a2a;
+}
+
+@layer base {
+	:root {
+		color-scheme: light;
+		accent-color: var(--color-accent);
+		scrollbar-color: var(--color-muted) transparent;
+	}
+	.dark {
+		color-scheme: dark;
+		--color-background: #101113;
+		--color-surface: #18191c;
+		--color-sunken: #0c0d0e;
+		--color-border: #2a2b30;
+		--color-text: #ececf0;
+		--color-muted: #9a9aa3;
+		--color-accent: #34d399;
+		--color-on-accent: #04241a;
+		--color-good: #34d399;
+		--color-reclaim: #8fb0ff;
+		--color-warn: #fbbf24;
+		--color-bad: #ff6b6b;
+	}
+
+	html,
+	body {
+		height: 100%;
+		background: var(--color-background);
+		color: var(--color-text);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background: color-mix(in oklab, var(--color-accent) 25%, transparent);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+
+	h1,
+	h2 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+
+	a {
+		text-underline-offset: 0.2em;
+	}
+}
+
+/* Disclosures (<details>): our own chevron right before the label, and a height animation when motion is welcome */
+@layer components {
+	.disclosure > summary {
+		list-style: none;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+		&::before {
+			content: '';
+			inline-size: 1rem;
+			block-size: 1rem;
+			flex-shrink: 0;
+			background-color: currentColor;
+			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+				no-repeat center / contain;
+			rotate: -90deg;
+		}
+	}
+	.disclosure[open] > summary::before {
+		rotate: 0deg;
+	}
+	.disclosure::details-content {
+		interpolate-size: allow-keywords;
+		overflow: clip;
+		contain: layout;
+	}
+	.disclosure:not([open])::details-content {
+		block-size: 0;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.disclosure > summary::before {
+			transition: rotate 0.2s;
+		}
+		.disclosure::details-content {
+			transition: block-size, content-visibility, display;
+			transition-duration: 0.25s;
+			transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+			transition-behavior: allow-discrete;
+		}
+	}
+}
