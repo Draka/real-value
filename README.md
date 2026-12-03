@@ -9,7 +9,7 @@ lets you recover it: sell what sells, burn and close what's dead, and take back 
 
 Built for the CoinGecko × Solana **Long Tail** hackathon (Consumer Apps).
 
-- **Live demo:** _coming soon_
+- **Live demo:** https://real-value-nine.vercel.app
 - **Example wallet:** open the demo and pick "Or look at an example wallet"
 - **Video (≤ 3 min):** _coming soon_
 
