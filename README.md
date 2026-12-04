@@ -11,7 +11,7 @@ Built for the CoinGecko × Solana **Long Tail** hackathon (Consumer Apps).
 
 - **Live demo:** https://real-value-nine.vercel.app
 - **Example wallet:** open the demo and pick "Or look at an example wallet"
-- **Video (≤ 3 min):** _coming soon_
+- **Video (≤ 3 min):** https://youtu.be/PZbvDQ97OOY
 
 ![The report: listed value against what you can actually recover](docs/report.png)
 
